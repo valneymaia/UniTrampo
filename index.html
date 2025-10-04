@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniTrampo - Protótipo</title>
+    <style>
+        body {
+            font-family: Inter, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f6fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: linear-gradient(90deg,#1E90FF 0%,#1479d9 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(16,24,40,0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px;
+            width: auto;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.06);
+            padding: 4px;
+        }
+
+        /* Thumbnails */
+        .thumb {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+        }
+
+        .thumb-preview {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #eef2f7;
+            margin-left:8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        nav a:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 22px auto;
+            padding: 0 18px 40px 18px;
+        }
+
+        h2 {
+            color: #0f62c9;
+            margin-top: 0;
+        }
+
+        .section {
+            background: white;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(15,23,42,0.04);
+            border-left: 4px solid rgba(30,144,255,0.06);
+        }
+
+        /* Filtros */
+        .filters label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .filters select, .filters input {
+            width: 100%;
+            padding: 8px 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #e6eef8;
+            background: #fbfdff;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+
+        /* Lista de serviços e vagas */
+        .list-item {
+            padding: 14px;
+            border-bottom: 1px solid #f0f4f8;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item h3 {
+            margin: 0 0 6px 0;
+            color: #0f1724;
+            font-size: 16px;
+        }
+
+        .list-item p {
+            margin: 0;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: #1E90FF;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .item-actions button {
+            background: transparent;
+            color: #0f1724;
+            border: 1px solid rgba(15,23,42,0.06);
+            padding: 6px 8px;
+            border-radius: 6px;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+
+        .item-actions button.delete {
+            color: #b91c1c;
+            border-color: rgba(185,28,28,0.08);
+        }
+
+        button:active { transform: translateY(1px); }
+
+        input[type="text"] { min-height: 36px; }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            background: linear-gradient(90deg,#1479d9 0%,#0f62c9 100%);
+            color: white;
+            margin-top: 18px;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 700px) {
+            .brand img { height:40px; }
+            header h1 { font-size: 18px; }
+            .filters > * { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <img src="logo.png" alt="UniTrampo logo" onerror="this.style.display='none'">
+            <h1>UniTrampo</h1>
+        </div>
+        <nav>
+            <a href="#vagas">Vagas</a>
+            <a href="#servicos">Serviços</a>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+            <input id="search" type="text" placeholder="Buscar vagas/serviços..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6eef8;background:#fbfdff;">
+            <select id="sort" style="padding:8px;border-radius:8px;border:1px solid #e6eef8;background:#fbfdff;">
+                <option value="newest">Mais recentes</option>
+                <option value="oldest">Mais antigos</option>
+            </select>
+        </div>
+
+        <!-- Seção de Vagas -->
+        <div class="section" id="vagas">
+            <h2>Notícias e Vagas de Emprego</h2>
+
+            <!-- Formulário para adicionar vaga -->
+            <form id="add-job-form" style="margin-bottom:15px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="text" id="job-title" placeholder="Título da vaga (ex: Estágio...)" style="flex:2;padding:6px;" required>
+                    <input type="text" id="job-company" placeholder="Empresa" style="flex:1;padding:6px;" required>
+                    <input type="text" id="job-course" placeholder="Curso (ex: Sistemas)" style="flex:1;padding:6px;">
+                    <input type="text" id="job-hours" placeholder="Horário (ex: 4h/dia)" style="flex:1;padding:6px;">
+                    <input type="file" id="job-image" accept="image/*" style="flex:0 0 120px;padding:6px;">
+                    <button type="submit" style="padding:6px 12px;background:#1E90FF;color:#fff;border:none;border-radius:4px;">Adicionar vaga</button>
+                </div>
+                <div id="job-message" style="margin-top:6px;color:green;display:none;"></div>
+            </form>
+
+            <div id="jobs-list">
+                <div class="list-item" data-course="Publicidade" data-hours="6h/dia">
+                    <h3>Estágio em Marketing Digital</h3>
+                    <p>Empresa: Agência XYZ | Curso: Publicidade | Horário: 6h/dia</p>
+                </div>
+                <div class="list-item" data-course="Sistemas" data-hours="4h/dia">
+                    <h3>Desenvolvedor Júnior</h3>
+                    <p>Empresa: TechCariri | Curso: Sistemas | Horário: 4h/dia</p>
+                </div>
+                <div class="list-item" data-course="Administração" data-hours="5h/dia">
+                    <h3>Assistente Administrativo</h3>
+                    <p>Empresa: Comércio ABC | Curso: Administração | Horário: 5h/dia</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Serviços -->
+        <div class="section" id="servicos">
+            <h2>Serviços Prestados por Alunos</h2>
+
+            <!-- Filtros -->
+            <div class="filters">
+                <label for="curso">Curso:</label>
+                <select id="curso">
+                    <option value="">Todos</option>
+                    <option value="sistemas">Sistemas</option>
+                    <option value="administracao">Administração</option>
+                    <option value="publicidade">Publicidade</option>
+                </select>
+
+                <label for="area">Área:</label>
+                <select id="area">
+                    <option value="">Todas</option>
+                    <option value="design">Design</option>
+                    <option value="ti">TI</option>
+                    <option value="revisao">Revisão de textos</option>
+                </select>
+
+                <label for="horario">Horário:</label>
+                <input type="text" id="horario" placeholder="Ex: manhã, tarde, noite">
+            </div>
+
+            <!-- Formulário para adicionar serviço -->
+            <form id="add-service-form" style="margin-bottom:15px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="text" id="service-title" placeholder="Título do serviço (ex: Revisão de textos)" style="flex:2;padding:6px;" required>
+                    <input type="text" id="service-student" placeholder="Nome do aluno" style="flex:1;padding:6px;" required>
+                    <input type="text" id="service-course" placeholder="Curso (ex: Letras)" style="flex:1;padding:6px;">
+                    <input type="text" id="service-area" placeholder="Área (ex: Revisão)" style="flex:1;padding:6px;">
+                    <input type="text" id="service-hours" placeholder="Horário (ex: Noite)" style="flex:1;padding:6px;">
+                    <input type="file" id="service-image" accept="image/*" style="flex:0 0 120px;padding:6px;">
+                    <button type="submit" style="padding:6px 12px;background:#1E90FF;color:#fff;border:none;border-radius:4px;">Adicionar serviço</button>
+                </div>
+                <div id="service-message" style="margin-top:6px;color:green;display:none;"></div>
+            </form>
+
+            <!-- Lista de Serviços -->
+            <div id="services-list">
+                <div class="list-item" data-course="Sistemas" data-area="TI" data-hours="Tarde">
+                    <h3>Formatação e manutenção de computadores</h3>
+                    <p>Aluno: João Silva | Curso: Sistemas | Horário disponível: Tarde</p>
+                </div>
+                <div class="list-item" data-course="Letras" data-area="Revisão de textos" data-hours="Noite">
+                    <h3>Revisão de textos acadêmicos</h3>
+                    <p>Aluno: Maria Souza | Curso: Letras | Horário disponível: Noite</p>
+                </div>
+                <div class="list-item" data-course="Publicidade" data-area="Design" data-hours="Manhã">
+                    <h3>Criação de logotipos e design gráfico</h3>
+                    <p>Aluno: Pedro Lima | Curso: Publicidade | Horário disponível: Manhã</p>
+                </div>
+            </div>
+
+            <!-- Ferramentas de apoio -->
+            <div style="margin-top:20px;">
+                <h3>Ferramentas de Apoio</h3>
+                <ul>
+                    <li><a href="#">Modelos de Currículo</a></li>
+                    <li><a href="#">Dicas para entrevistas</a></li>
+                    <li><a href="#">Mentorias e workshops</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2025 UniTrampo - Todos os direitos reservados
+    </footer>
+    <script>
+        // Helpers
+        const qs = sel => document.querySelector(sel);
+        const qsa = sel => Array.from(document.querySelectorAll(sel));
+
+        // Persistência
+        const load = (key, fallback) => {
+            try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+            catch { return fallback; }
+        };
+        const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+        // Jobs
+        let jobs = load('untr_jobs', []);
+        // Repair legacy items: ensure each job has id, createdAt and imageData
+        jobs = jobs.map(j => ({
+            id: j.id || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+            title: j.title || '',
+            company: j.company || '',
+            course: j.course || '',
+            hours: j.hours || '',
+            createdAt: j.createdAt || Date.now(),
+            imageData: j.imageData || null
+        }));
+        save('untr_jobs', jobs);
+        const jobsList = qs('#jobs-list');
+        const renderJobs = () => {
+            jobsList.innerHTML = '';
+            const sort = qs('#sort')?.value || 'newest';
+            const search = qs('#search')?.value.trim().toLowerCase();
+            const copy = jobs.slice();
+            copy.sort((a,b)=> sort === 'newest' ? (b.createdAt||0)-(a.createdAt||0) : (a.createdAt||0)-(b.createdAt||0));
+            copy.forEach((job, idx) => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.dataset.course = job.course || '';
+                div.dataset.hours = job.hours || '';
+                div.dataset.id = job.id;
+                // esconder quando não passa na busca global
+                if (search) {
+                    const text = `${job.title} ${job.company} ${job.course} ${job.hours}`.toLowerCase();
+                    if (!text.includes(search)) return;
+                }
+                div.innerHTML = `
+                    ${job.imageData ? `<img src="${job.imageData}" class="thumb" alt="thumb">` : ''}
+                    <div style="flex:1">
+                        <h3>${job.title}</h3>
+                        <p>Empresa: ${job.company} | Curso: ${job.course} | Horário: ${job.hours}</p>
+                    </div>
+                    <div class="item-actions" style="display:flex;align-items:center;">
+                        <button data-action="edit" data-type="job" data-id="${job.id}">Editar</button>
+                        <button data-action="delete" data-type="job" data-id="${job.id}" class="delete">Remover</button>
+                    </div>`;
+                jobsList.appendChild(div);
+            });
+        };
+
+        // Services
+        let services = load('untr_services', []);
+        // Repair legacy items: ensure each service has id, createdAt and imageData
+        services = services.map(s => ({
+            id: s.id || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+            title: s.title || '',
+            student: s.student || '',
+            course: s.course || '',
+            area: s.area || '',
+            hours: s.hours || '',
+            createdAt: s.createdAt || Date.now(),
+            imageData: s.imageData || null
+        }));
+        save('untr_services', services);
+        const servicesList = qs('#services-list');
+        const renderServices = () => {
+            servicesList.innerHTML = '';
+            const sort = qs('#sort')?.value || 'newest';
+            const search = qs('#search')?.value.trim().toLowerCase();
+            const copy = services.slice();
+            copy.sort((a,b)=> sort === 'newest' ? (b.createdAt||0)-(a.createdAt||0) : (a.createdAt||0)-(b.createdAt||0));
+            copy.forEach((s, idx) => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.dataset.course = s.course || '';
+                div.dataset.area = s.area || '';
+                div.dataset.hours = s.hours || '';
+                div.dataset.id = s.id;
+                if (search) {
+                    const text = `${s.title} ${s.student} ${s.course} ${s.area} ${s.hours}`.toLowerCase();
+                    if (!text.includes(search)) return;
+                }
+                div.innerHTML = `
+                    ${s.imageData ? `<img src="${s.imageData}" class="thumb" alt="thumb">` : ''}
+                    <div style="flex:1">
+                        <h3>${s.title}</h3>
+                        <p>Aluno: ${s.student} | Curso: ${s.course} | Horário disponível: ${s.hours}</p>
+                    </div>
+                    <div class="item-actions" style="display:flex;align-items:center;">
+                        <button data-action="edit" data-type="service" data-id="${s.id}">Editar</button>
+                        <button data-action="delete" data-type="service" data-id="${s.id}" class="delete">Remover</button>
+                    </div>`;
+                servicesList.appendChild(div);
+            });
+        };
+
+        // Inicializa com dados existentes se localStorage vazio: manter os exemplos já presentes no HTML
+        const initFromDom = () => {
+            if (jobs.length === 0) {
+                qsa('#jobs-list .list-item').forEach(el => {
+                    jobs.push({
+                        id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+                        title: el.querySelector('h3')?.textContent || '',
+                        company: (el.querySelector('p')?.textContent || '').split('|')[0].replace('Empresa:','').trim(),
+                        course: el.dataset.course || '',
+                        hours: el.dataset.hours || '',
+                        createdAt: Date.now(),
+                        imageData: null
+                    });
+                });
+                save('untr_jobs', jobs);
+            }
+            if (services.length === 0) {
+                qsa('#services-list .list-item').forEach(el => {
+                    services.push({
+                        id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+                        title: el.querySelector('h3')?.textContent || '',
+                        student: (el.querySelector('p')?.textContent || '').split('|')[0].replace('Aluno:','').trim(),
+                        course: el.dataset.course || '',
+                        area: el.dataset.area || '',
+                        hours: el.dataset.hours || '',
+                        createdAt: Date.now(),
+                        imageData: null
+                    });
+                });
+                save('untr_services', services);
+            }
+        };
+
+        // Filtros (aplica a ambas listas)
+        const applyFilters = () => {
+            const curso = qs('#curso').value.trim().toLowerCase();
+            const area = qs('#area').value.trim().toLowerCase();
+            const horario = qs('#horario').value.trim().toLowerCase();
+
+            // Filtrar serviços
+            qsa('#services-list .list-item').forEach(el => {
+                const c = (el.dataset.course || '').toLowerCase();
+                const a = (el.dataset.area || '').toLowerCase();
+                const h = (el.dataset.hours || '').toLowerCase();
+                let visible = true;
+                if (curso && !c.includes(curso)) visible = false;
+                if (area && !a.includes(area)) visible = false;
+                if (horario && !h.includes(horario)) visible = false;
+                el.style.display = visible ? '' : 'none';
+            });
+
+            // Filtrar vagas
+            qsa('#jobs-list .list-item').forEach(el => {
+                const c = (el.dataset.course || '').toLowerCase();
+                const h = (el.dataset.hours || '').toLowerCase();
+                let visible = true;
+                if (curso && !c.includes(curso)) visible = false;
+                if (horario && !h.includes(horario)) visible = false;
+                el.style.display = visible ? '' : 'none';
+            });
+        };
+
+        // Eventos de filtros
+        ['#curso', '#area', '#horario'].forEach(sel => {
+            const el = qs(sel);
+            if (el) el.addEventListener('input', applyFilters);
+        });
+        // busca e ordenação
+        qs('#search').addEventListener('input', () => { renderJobs(); renderServices(); });
+        qs('#sort').addEventListener('change', () => { renderJobs(); renderServices(); });
+
+        // ...existing code...
+
+        // Delegação: editar / remover
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const type = btn.dataset.type;
+            const id = btn.dataset.id;
+            if (action === 'delete') {
+                if (!confirm('Confirma remoção deste item?')) return;
+                if (type === 'job') {
+                    const i = jobs.findIndex(x => x.id === id);
+                    if (i >= 0) jobs.splice(i,1);
+                    save('untr_jobs', jobs);
+                    renderJobs();
+                    applyFilters();
+                } else if (type === 'service') {
+                    const i = services.findIndex(x => x.id === id);
+                    if (i >= 0) services.splice(i,1);
+                    save('untr_services', services);
+                    renderServices();
+                    applyFilters();
+                }
+                return;
+            }
+            if (action === 'edit') {
+                if (type === 'job') {
+                    const i = jobs.findIndex(x => x.id === id);
+                    const j = jobs[i];
+                    qs('#job-title').value = j.title;
+                    qs('#job-company').value = j.company;
+                    qs('#job-course').value = j.course;
+                    qs('#job-hours').value = j.hours;
+                    // switch form to edit mode
+                    qs('#add-job-form').dataset.editId = id;
+                    qs('#add-job-form button[type=submit]').textContent = 'Salvar';
+                    const cancel = document.createElement('button');
+                    cancel.type = 'button';
+                    cancel.textContent = 'Cancelar';
+                    cancel.id = 'cancel-job-edit';
+                    cancel.style.marginLeft = '8px';
+                    qs('#add-job-form div').appendChild(cancel);
+                    cancel.addEventListener('click', () => {
+                        qs('#add-job-form').reset();
+                        delete qs('#add-job-form').dataset.editId;
+                        qs('#add-job-form button[type=submit]').textContent = 'Adicionar vaga';
+                        cancel.remove();
+                    });
+                } else if (type === 'service') {
+                    const i = services.findIndex(x => x.id === id);
+                    const s = services[i];
+                    qs('#service-title').value = s.title;
+                    qs('#service-student').value = s.student;
+                    qs('#service-course').value = s.course;
+                    qs('#service-area').value = s.area;
+                    qs('#service-hours').value = s.hours;
+                    qs('#add-service-form').dataset.editId = id;
+                    qs('#add-service-form button[type=submit]').textContent = 'Salvar';
+                    const cancel = document.createElement('button');
+                    cancel.type = 'button';
+                    cancel.textContent = 'Cancelar';
+                    cancel.id = 'cancel-service-edit';
+                    cancel.style.marginLeft = '8px';
+                    qs('#add-service-form div').appendChild(cancel);
+                    cancel.addEventListener('click', () => {
+                        qs('#add-service-form').reset();
+                        delete qs('#add-service-form').dataset.editId;
+                        qs('#add-service-form button[type=submit]').textContent = 'Adicionar serviço';
+                        cancel.remove();
+                    });
+                }
+            }
+        });
+
+        // Submissão das forms em modo edição
+        qs('#add-job-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const editId = qs('#add-job-form').dataset.editId;
+            const title = qs('#job-title').value.trim();
+            const company = qs('#job-company').value.trim();
+            const course = qs('#job-course').value.trim();
+            const hours = qs('#job-hours').value.trim();
+            const fileInput = qs('#job-image');
+            const file = fileInput?.files?.[0];
+            const finishAddOrEdit = (imageData) => {
+                if (editId) {
+                    const i = jobs.findIndex(x => x.id === editId);
+                    if (i >= 0) {
+                        jobs[i] = { ...jobs[i], title, company, course, hours, imageData };
+                        save('untr_jobs', jobs);
+                        renderJobs();
+                        applyFilters();
+                    }
+                    qs('#add-job-form').reset();
+                    delete qs('#add-job-form').dataset.editId;
+                    qs('#add-job-form button[type=submit]').textContent = 'Adicionar vaga';
+                    const c = qs('#cancel-job-edit'); if (c) c.remove();
+                    const msg = qs('#job-message'); msg.textContent = 'Vaga atualizada.'; msg.style.display='block'; setTimeout(()=>msg.style.display='none',2000);
+                    return;
+                }
+                const job = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), title, company, course, hours, createdAt: Date.now(), imageData };
+                jobs.unshift(job);
+                save('untr_jobs', jobs);
+                renderJobs();
+                applyFilters();
+                qs('#add-job-form').reset();
+                const msg = qs('#job-message'); msg.textContent = 'Vaga adicionada.'; msg.style.display='block'; setTimeout(()=>msg.style.display='none',2000);
+            };
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e2 => finishAddOrEdit(e2.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                // preserve existing image if editing
+                if (editId) {
+                    const i = jobs.findIndex(x => x.id === editId);
+                    const existing = i >= 0 ? jobs[i].imageData : null;
+                    finishAddOrEdit(existing || null);
+                } else {
+                    finishAddOrEdit(null);
+                }
+            }
+        });
+
+        qs('#add-service-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const editId = qs('#add-service-form').dataset.editId;
+            const title = qs('#service-title').value.trim();
+            const student = qs('#service-student').value.trim();
+            const course = qs('#service-course').value.trim();
+            const area = qs('#service-area').value.trim();
+            const hours = qs('#service-hours').value.trim();
+            const fileInput = qs('#service-image');
+            const file = fileInput?.files?.[0];
+            const finishAddOrEdit = (imageData) => {
+                if (editId) {
+                    const i = services.findIndex(x => x.id === editId);
+                    if (i >= 0) {
+                        services[i] = { ...services[i], title, student, course, area, hours, imageData };
+                        save('untr_services', services);
+                        renderServices();
+                        applyFilters();
+                    }
+                    qs('#add-service-form').reset();
+                    delete qs('#add-service-form').dataset.editId;
+                    qs('#add-service-form button[type=submit]').textContent = 'Adicionar serviço';
+                    const c = qs('#cancel-service-edit'); if (c) c.remove();
+                    const msg = qs('#service-message'); msg.textContent = 'Serviço atualizado.'; msg.style.display='block'; setTimeout(()=>msg.style.display='none',2000);
+                    return;
+                }
+                const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), title, student, course, area, hours, createdAt: Date.now(), imageData };
+                services.unshift(s);
+                save('untr_services', services);
+                renderServices();
+                applyFilters();
+                qs('#add-service-form').reset();
+                const msg = qs('#service-message'); msg.textContent = 'Serviço adicionado.'; msg.style.display='block'; setTimeout(()=>msg.style.display='none',2000);
+            };
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e2 => finishAddOrEdit(e2.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                if (editId) {
+                    const i = services.findIndex(x => x.id === editId);
+                    const existing = i >= 0 ? services[i].imageData : null;
+                    finishAddOrEdit(existing || null);
+                } else {
+                    finishAddOrEdit(null);
+                }
+            }
+        });
+
+        // ...existing code...
+
+        // Inicialização
+        initFromDom();
+        renderJobs();
+        renderServices();
+        applyFilters();
+    </script>
+</body>
+</html>
